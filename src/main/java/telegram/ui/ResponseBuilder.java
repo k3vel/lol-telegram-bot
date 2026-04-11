@@ -3,7 +3,7 @@ package telegram.ui;
 import api.LeagueDataInterpreter;
 import api.RiotApiException;
 import api.dto.*;
-import model.SummonerInfo;
+import model.SessionInfo;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageText;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboard;
@@ -60,12 +60,12 @@ public class ResponseBuilder {
         return message;
     }
 
-    public static SendMessage buildProfile(long chatId, SummonerInfo summonerInfo, RankedStatsDto[] rankedStatsDtos, SummonerDto summonerDto) {
+    public static SendMessage buildProfile(long chatId, SessionInfo sessionInfo, RankedStatsDto[] rankedStatsDtos, SummonerDto summonerDto) {
         StringBuilder text = new StringBuilder();
         text.append("""
                 👤 <b>%s#%s</b>
                 ⭐️ <i>%d</i> lvl.
-                """.formatted(summonerInfo.gameName(), summonerInfo.tagLine(), summonerDto.summonerLevel));
+                """.formatted(sessionInfo.gameName(), sessionInfo.tagLine(), summonerDto.summonerLevel));
 
         StringBuilder ranked = new StringBuilder();
         if (rankedStatsDtos.length == 0) {
@@ -88,7 +88,7 @@ public class ResponseBuilder {
         return buildSendMessage(chatId, text.toString(), KeyboardBuilder.getMainKeyboard());
     }
 
-    public static SendMessage buildLiveMatch(long chatId, SummonerInfo summonerInfo, LiveMatchDto liveMatchDto) {
+    public static SendMessage buildLiveMatch(long chatId, SessionInfo sessionInfo, LiveMatchDto liveMatchDto) {
         long currentTime = System.currentTimeMillis();
         long gameDuration = (currentTime - liveMatchDto.gameStartTime) / 1000;
         String gameMode = LeagueDataInterpreter.getGameModeById(liveMatchDto.gameQueueConfigId);
@@ -98,11 +98,11 @@ public class ResponseBuilder {
                 👤 <b>%s#%s</b>
                 🟢 В игре: %s
                 🕝 %s
-                """.formatted(summonerInfo.gameName(), summonerInfo.tagLine(), gameMode,
+                """.formatted(sessionInfo.gameName(), sessionInfo.tagLine(), gameMode,
                 LeagueDataInterpreter.getGameDuration(gameDuration)));
 
         for (LiveMatchDto.LiveMatchParticipantDto participant : liveMatchDto.participants) {
-            if (participant.puuid.equals(summonerInfo.puuid())) {
+            if (participant.puuid.equals(sessionInfo.puuid())) {
                 String command = (participant.teamId == 100) ? "🔵 Синяя сторона" : "🔴 Красная сторона";
                 String champion = LeagueDataInterpreter.getChampionById(participant.championId);
                 String spell1 = LeagueDataInterpreter.getSpellById(participant.spell1Id);
@@ -119,7 +119,7 @@ public class ResponseBuilder {
         return buildSendMessage(chatId, text.toString(), KeyboardBuilder.getMainKeyboard());
     }
 
-    public static SendMessage buildLastMatch(long chatId, SummonerInfo summonerInfo, MatchDto matchDto) {
+    public static SendMessage buildLastMatch(long chatId, SessionInfo sessionInfo, MatchDto matchDto) {
         StringBuilder text = new StringBuilder();
         StringBuilder teams = new StringBuilder();
         teams.append("     🔵 Синяя команда 🔵\n");
@@ -145,7 +145,7 @@ public class ResponseBuilder {
                         participant.kills, participant.deaths, participant.assists, cs,
                         participant.totalDamageDealtToChampions
                 ));
-                if (participant.puuid.equals(summonerInfo.puuid())) {
+                if (participant.puuid.equals(sessionInfo.puuid())) {
                     if (participant.win)
                         winLoss = "🟢🟢🟢<b>ПОБЕДА</b>🟢🟢🟢\n\n";
                     else
@@ -186,7 +186,7 @@ public class ResponseBuilder {
                         LeagueDataInterpreter.getChampionById(participant.championId), participant.kills, participant.deaths,
                         participant.assists, participant.totalDamageDealtToChampions
                 ));
-                if (participant.puuid.equals(summonerInfo.puuid())) {
+                if (participant.puuid.equals(sessionInfo.puuid())) {
                     if (participant.win)
                         winLoss = "🟢🟢🟢<b>ПОБЕДА</b>🟢🟢🟢\n\n";
                     else
@@ -215,13 +215,13 @@ public class ResponseBuilder {
         return buildSendMessage(chatId, text.toString(), KeyboardBuilder.getMainKeyboard());
     }
 
-    public static SendMessage buildMatchHistory(long chatId, SummonerInfo summonerInfo, MatchDto[] matchDtos) {
+    public static SendMessage buildMatchHistory(long chatId, SessionInfo sessionInfo, MatchDto[] matchDtos) {
         StringBuilder text = new StringBuilder();
         StringBuilder matches = new StringBuilder();
         float totalWins = 0, totalKills = 0, totalDeaths = 0, totalAssists = 0;
         for (MatchDto matchDto : matchDtos) {
             for (MatchDto.ParticipantDto participant : matchDto.info.participants) {
-                if (participant.puuid.equals(summonerInfo.puuid())) {
+                if (participant.puuid.equals(sessionInfo.puuid())) {
                     String winLoss = "";
                     if (participant.win) {
                         winLoss = "🟢 ПОБЕДА";
@@ -259,18 +259,18 @@ public class ResponseBuilder {
                 📊 Винрейт: %.1f%%
                 ⚔️ K/D/A: %.1f/%.1f/%.1f
                 
-                """.formatted(summonerInfo.gameName(), summonerInfo.tagLine(), winrate, avgKills, avgDeaths, avgAssists);
+                """.formatted(sessionInfo.gameName(), sessionInfo.tagLine(), winrate, avgKills, avgDeaths, avgAssists);
         text.append(stats).append(matches);
         return buildSendMessage(chatId, text.toString(), KeyboardBuilder.getMainKeyboard());
     }
 
-    public static SendMessage buildChampMastery(long chatId, SummonerInfo summonerInfo, ChampMasteryDto[] champMasteryDtos) {
+    public static SendMessage buildChampMastery(long chatId, SessionInfo sessionInfo, ChampMasteryDto[] champMasteryDtos) {
         StringBuilder text = new StringBuilder();
         text.append("""
                  👤 <b>%s#%s</b>
                  
                  ⭐️ Топ 10 чемпионов по мастерству:
-                 """.formatted(summonerInfo.gameName(), summonerInfo.tagLine()));
+                 """.formatted(sessionInfo.gameName(), sessionInfo.tagLine()));
         int i = 1;
         for (ChampMasteryDto champMasteryDto : champMasteryDtos) {
             text.append("""

@@ -1,5 +1,7 @@
 package telegram;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.BotApiMethod;
@@ -9,6 +11,7 @@ import service.BotService;
 
 public class TelegramBot extends TelegramLongPollingBot {
     private BotService botService;
+    private static final Logger log = LoggerFactory.getLogger(TelegramBot.class);
 
     public TelegramBot(String botToken, BotService botService) {
         super(botToken);
@@ -24,8 +27,7 @@ public class TelegramBot extends TelegramLongPollingBot {
                 execute(closeBtn);
             }
             catch (TelegramApiException e) {
-                e.printStackTrace();
-                throw new RuntimeException(e);
+                log.warn("Error while answering callback query", e);
             }
         }
 
@@ -34,8 +36,7 @@ public class TelegramBot extends TelegramLongPollingBot {
             try {
                 this.execute(message);
             } catch (TelegramApiException e) {
-                e.printStackTrace();
-                throw new RuntimeException(e);
+                log.error("Error while executing message", e);
             }
         }
     }

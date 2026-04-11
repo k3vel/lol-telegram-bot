@@ -9,6 +9,7 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 
 public class RiotDataGetter {
     private final String riotAPIkey;
@@ -33,8 +34,8 @@ public class RiotDataGetter {
     }
 
     public AccountDto getAccountByName(String server, String gameName, String tagLine) throws IOException, InterruptedException, RiotApiException {
-        String safeGameName = URLEncoder.encode(gameName, "UTF-8").replace("+", "%20");
-        String safeTagLine = URLEncoder.encode(tagLine, "UTF-8").replace("+", "%20");
+        String safeGameName = URLEncoder.encode(gameName, StandardCharsets.UTF_8).replace("+", "%20");
+        String safeTagLine = URLEncoder.encode(tagLine, StandardCharsets.UTF_8).replace("+", "%20");
         String region = LeagueDataInterpreter.getRegionByServer(server);
         if (region.equals("Unknown"))
             throw new RuntimeException("Unknown region");
@@ -112,6 +113,9 @@ public class RiotDataGetter {
         String url = LIVE_MATCH.formatted(server, puuid);
         HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).header("X-Riot-Token", this.riotAPIkey).build();
         HttpResponse<String> response = this.client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() == 404) {
+            return null;
+        }
         if (response.statusCode() != 200) {
             System.err.println("Failed to get live match. Status: " + response.body());
             throw new RiotApiException(response.statusCode(), "Failed to get live match");

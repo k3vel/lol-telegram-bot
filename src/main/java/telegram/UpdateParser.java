@@ -11,7 +11,6 @@ import telegram.ui.KeyboardBuilder;
 
 public class UpdateParser {
     public static UserInput parse(Update update) {
-        System.out.println("Parser got an update.");
         if (update.hasMessage() && update.getMessage().hasText()) {
             Message message = update.getMessage();
             long chatId = message.getChatId();
